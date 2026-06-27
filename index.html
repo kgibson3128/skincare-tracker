@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skincare Tracker</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Skin Tracker">
+<meta name="theme-color" content="#FDFAF6">
+<script>
+(function(){
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">'
+    + '<rect width="180" height="180" rx="38" fill="#FDFAF6"/>'
+    + '<rect width="180" height="180" rx="38" fill="#F5EFE6"/>'
+    + '<circle cx="90" cy="90" r="62" fill="#EDF4EE"/>'
+    + '<path d="M90 52 C90 52 62 70 62 95 C62 114 74 126 90 128 C106 126 118 114 118 95 C118 70 90 52 90 52Z" fill="#7A9E7E"/>'
+    + '<path d="M90 68 C90 68 72 82 72 98 C72 112 80 120 90 122 C100 120 108 112 108 98 C108 82 90 68 90 68Z" fill="#4A6B4E"/>'
+    + '<line x1="90" y1="128" x2="90" y2="148" stroke="#7A9E7E" stroke-width="4" stroke-linecap="round"/>'
+    + '<line x1="90" y1="100" x2="78" y2="88" stroke="#FDFAF6" stroke-width="2.5" stroke-linecap="round"/>'
+    + '<line x1="90" y1="110" x2="102" y2="98" stroke="#FDFAF6" stroke-width="2.5" stroke-linecap="round"/>'
+    + '</svg>';
+  var b64 = btoa(svg);
+  var url = 'data:image/svg+xml;base64,' + b64;
+  var link = document.createElement('link');
+  link.rel = 'apple-touch-icon';
+  link.href = url;
+  document.head.appendChild(link);
+  var link2 = document.createElement('link');
+  link2.rel = 'icon';
+  link2.type = 'image/svg+xml';
+  link2.href = url;
+  document.head.appendChild(link2);
+})();
+</script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #FDFAF6; color: #2A2520; font-size: 13px; line-height: 1.5; min-height: 100vh; }
+.app { max-width: 680px; margin: 0 auto; padding: 24px 20px 60px; }
+.header { border-bottom: 2px solid #D4C4B0; padding-bottom: 14px; margin-bottom: 20px; }
+.header h1 { font-size: 20px; font-weight: 700; }
+.header-sub { font-size: 12px; color: #8C8278; margin-top: 3px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.week-badge { background: #EDE8E1; color: #6B5744; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 20px; }
+.nav { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+.nav-btn { font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px; border: 1px solid #E0D8CF; background: #FDFAF6; color: #8C8278; cursor: pointer; }
+.nav-btn.active { background: #2A2520; color: #FDFAF6; border-color: #2A2520; }
+.unlock-banner { background: #FDF5E8; border: 1px solid #E8C9A0; border-left: 3px solid #D4A45A; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start; }
+.unlock-text { font-size: 12px; color: #6B4A0A; line-height: 1.5; }
+.unlock-text strong { color: #4A3006; }
+.day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.day-nav-btn { background: none; border: 1px solid #E0D8CF; border-radius: 5px; padding: 4px 10px; cursor: pointer; font-size: 12px; color: #2A2520; }
+.progress-wrap { margin-bottom: 18px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 11px; color: #8C8278; margin-bottom: 5px; }
+.progress-track { height: 4px; background: #EDE8E1; border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: #7A9E7E; border-radius: 2px; transition: width 0.3s; }
+.session { margin-bottom: 16px; }
+.session-title { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; margin-bottom: 8px; display: inline-block; }
+.session-am { background: #EDF4EE; color: #4A6B4E; }
+.session-pm { background: #EDE8F4; color: #4A3A7A; }
+.step { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; background: #F5EFE6; border: 1px solid #E0D8CF; border-radius: 8px; margin-bottom: 5px; cursor: pointer; user-select: none; }
+.step.checked { background: #EDF4EE; border-color: #B8D4BA; }
+.step.checked .step-name { color: #4A6B4E; text-decoration: line-through; text-decoration-color: #7A9E7E; }
+.step.new-product { border-color: #E8C9A0; background: #FDF8F0; }
+.step.new-product.checked { background: #EDF4EE; border-color: #B8D4BA; }
+.checkbox { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid #C9BFB2; background: white; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; }
+.step.checked .checkbox { background: #7A9E7E; border-color: #7A9E7E; }
+.checkmark { display: none; color: white; font-size: 11px; font-weight: 700; }
+.step.checked .checkmark { display: block; }
+.step-info { flex: 1; min-width: 0; }
+.step-name { font-size: 12.5px; font-weight: 600; color: #2A2520; margin-bottom: 1px; }
+.step-product { font-size: 11px; color: #8C8278; font-style: italic; }
+.new-tag { font-size: 10px; font-weight: 700; background: #FDF0D8; color: #7A5520; padding: 1px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+.stat { background: #F5EFE6; border: 1px solid #E0D8CF; border-radius: 8px; padding: 10px 12px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 700; color: #2A2520; }
+.stat-label { font-size: 10px; color: #8C8278; margin-top: 2px; }
+.week-row { display: flex; gap: 5px; margin-bottom: 16px; flex-wrap: wrap; }
+.wk-btn { font-size: 11px; padding: 4px 10px; border-radius: 4px; border: 1px solid #E0D8CF; background: #FDFAF6; color: #8C8278; cursor: pointer; }
+.wk-btn.active { background: #2A2520; color: white; border-color: #2A2520; }
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 20px; }
+.week-cell { text-align: center; }
+.week-day-name { font-size: 10px; color: #8C8278; margin-bottom: 4px; }
+.week-day-btn { width: 100%; aspect-ratio: 1; border-radius: 8px; border: 1px solid #E0D8CF; background: #F5EFE6; font-size: 11px; font-weight: 600; color: #8C8278; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2px; }
+.week-day-btn.today { border-color: #2A2520; color: #2A2520; border-width: 2px; }
+.week-day-btn.complete { background: #EDF4EE; border-color: #B8D4BA; color: #4A6B4E; }
+.week-day-btn.partial { background: #FDF8F0; border-color: #E8C9A0; color: #7A5520; }
+.week-day-btn.selected { box-shadow: 0 0 0 2px #2A2520; }
+.day-dot { width: 5px; height: 5px; border-radius: 50%; }
+.dot-complete { background: #7A9E7E; }
+.dot-partial { background: #D4A45A; }
+.overview-day { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 6px; margin-bottom: 4px; background: #F5EFE6; border: 1px solid #E0D8CF; cursor: pointer; }
+.overview-day.complete { background: #EDF4EE; border-color: #B8D4BA; }
+.overview-day-name { font-size: 12px; font-weight: 600; }
+.overview-day-status { font-size: 11px; color: #8C8278; }
+.overview-day.complete .overview-day-status { color: #4A6B4E; }
+.note-card { margin-bottom: 12px; }
+.note-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.note-body { background: #F5EFE6; border: 1px solid #E0D8CF; border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: #6B5F55; line-height: 1.6; }
+.note-divider { border: none; border-top: 1px solid #E0D8CF; margin: 6px 0; }
+.note-avoid { font-size: 11px; color: #6B5F55; }
+.note-avoid strong { color: #2A2520; }
+.tl-block { margin-bottom: 16px; }
+.tl-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tl-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.tl-label { font-size: 12px; font-weight: 700; }
+.tl-intro { font-size: 11px; color: #8C8278; }
+.tl-badge-current { margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+.tl-card { border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; border: 1px solid; }
+.tl-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+.tl-card-name { font-size: 12.5px; font-weight: 600; color: #2A2520; }
+.tl-card-prod { font-size: 11px; color: #8C8278; font-style: italic; }
+.tl-card-note { font-size: 11px; color: #6B5F55; line-height: 1.5; }
+.tl-badges { display: flex; gap: 5px; flex-shrink: 0; }
+.tl-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; border: 1px solid; }
+.tl-connector { width: 1px; height: 12px; background: #E0D8CF; margin: 0 0 4px 3px; }
+.footer-area { border-top: 1px solid #EDE8E1; margin-top: 12px; padding-top: 14px; }
+.backup-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.backup-btn { font-size: 11.5px; font-weight: 600; padding: 7px 14px; border-radius: 6px; border: 1px solid #E0D8CF; background: #F5EFE6; color: #2A2520; cursor: pointer; }
+.footer-note { font-size: 10.5px; color: #8C8278; font-style: italic; text-align: center; }
+#toast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2A2520; color: white; font-size: 12px; font-weight: 500; padding: 9px 18px; border-radius: 8px; white-space: nowrap; z-index: 999; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Skincare Tracker</h1>
+    <div class="header-sub">
+      <span id="header-date"></span>
+      <span class="week-badge" id="header-week"></span>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" id="btn-today" onclick="showView('today')">Today</button>
+    <button class="nav-btn" id="btn-overview" onclick="showView('overview')">10-week overview</button>
+    <button class="nav-btn" id="btn-timeline" onclick="showView('timeline')">Product timeline</button>
+    <button class="nav-btn" id="btn-notes" onclick="showView('notes')">Application notes</button>
+  </div>
+  <div id="unlock-banner" style="display:none" class="unlock-banner">
+    <div style="font-size:16px;flex-shrink:0;">&#10022;</div>
+    <div class="unlock-text" id="unlock-text"></div>
+  </div>
+  <div id="view-today"></div>
+  <div id="view-overview" style="display:none"></div>
+  <div id="view-timeline" style="display:none"></div>
+  <div id="view-notes" style="display:none"></div>
+  <div class="footer-area">
+    <div class="backup-row">
+      <button class="backup-btn" onclick="exportData()">Export progress</button>
+      <button class="backup-btn" onclick="document.getElementById('import-file').click()">Import progress</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      <span style="font-size:11px;color:#8C8278;">Back up before clearing Safari data</span>
+    </div>
+    <div class="footer-note">Progress saved automatically &middot; 10-week programme from 29 June 2026</div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+var START = new Date('2026-06-29');
+var STORE = 'skt_v1';
+var DAY_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var DAY_FULL  = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+var UNLOCK_MSGS = {
+  1: { prod: 'Niacinamide 10% + Toleriane Cleanser', note: 'Add to your AM and PM routine. Give skin 2 weeks to settle.' },
+  3: { prod: 'BHA 2% (Paula\'s Choice)', note: 'Monday and Thursday evenings only. Leave on, do not rinse. Wait 5 min before moisturising.' },
+  7: { prod: 'Retinol 0.2%', note: 'Once a week to start (Tuesday or Friday). Sandwich method if dryness occurs. Never same night as BHA.' },
+  9: { prod: 'Caffeine Eye Serum', note: 'Ring finger, gentle pat, before actives. Keep in the fridge.' }
+};
+
+var AM = [
+  { id:'a1', name:'Hypochlorous acid',            prod:'Your current HOCl' },
+  { id:'a2', name:'Niacinamide 10% + Zinc serum', prod:'The Ordinary Niacinamide 10% + Zinc', w:1 },
+  { id:'a3', name:'Moisturiser',                   prod:'La Roche-Posay Cicaplast Balm B5' },
+  { id:'a4', name:'SPF 50 PA++++ \u2014 last step',prod:'COSRX Ultra-Light Invisible SPF 50' }
+];
+var PM = [
+  { id:'p1', name:'Oil-based makeup remover', prod:'Your current oil remover' },
+  { id:'p2', name:'Gentle second cleanse',    prod:'La Roche-Posay Toleriane Hydrating Gentle Cleanser', w:1 },
+  { id:'p3', name:'Caffeine eye serum',       prod:'The Ordinary Caffeine Solution 5% + EGCG', w:9 },
+  { id:'p4', name:'Moisturiser',              prod:'La Roche-Posay Cicaplast Balm B5' }
+];
+var BHA     = { id:'bha', name:'BHA 2%',       prod:'Paula\'s Choice 2% BHA Liquid Exfoliant', w:3 };
+var RETINOL = { id:'ret', name:'Retinol 0.2%', prod:'The Ordinary Retinol 0.2% in Squalane',   w:7 };
+
+var TIMELINE_BLOCKS = [
+  {
+    wk:1, label:'Weeks 1\u20132', colour:'#4A6B4E', bg:'#EDF4EE', border:'#B8D4BA',
+    intro:'Foundation \u2014 build the base',
+    products:[
+      { name:'Niacinamide 10% + Zinc Serum', prod:'The Ordinary Niacinamide 10% + Zinc',              session:'AM',     badge:'NEW',  note:'Apply before moisturiser on dry skin. Fades PIH, minimises pores, strengthens barrier.' },
+      { name:'Gentle Second Cleanse',         prod:'La Roche-Posay Toleriane Hydrating Gentle Cleanser', session:'PM',  badge:'NEW',  note:'Rinse-off cleanser. Removes SPF properly before actives. Massage in, rinse with lukewarm water.' },
+      { name:'Hypochlorous Acid',             prod:'Your current HOCl',                                session:'AM',     badge:'KEEP', note:'Pat on with clean hands. Antimicrobial and calming.' },
+      { name:'Moisturiser',                   prod:'La Roche-Posay Cicaplast Balm B5',                 session:'AM+PM',  badge:'KEEP', note:'Apply to slightly damp skin. Core barrier repair.' },
+      { name:'SPF 50 PA++++',                 prod:'COSRX Ultra-Light Invisible SPF 50',               session:'AM',     badge:'KEEP', note:'Last step every morning. Non-negotiable over all actives.' }
+    ]
+  },
+  {
+    wk:3, label:'Weeks 3\u20136', colour:'#7A3E2C', bg:'#FDF8F0', border:'#E8C9A0',
+    intro:'Exfoliation \u2014 clear congestion',
+    products:[
+      { name:'BHA 2% \u2014 Mon & Thu evenings', prod:'Paula\'s Choice 2% BHA Liquid Exfoliant', session:'PM', badge:'NEW', note:'Leave on, do not rinse. Wait 5 min before moisturising. Dissolves closed comedones from inside the pore. Never same night as retinol.' }
+    ]
+  },
+  {
+    wk:7, label:'Weeks 7\u20138', colour:'#534AB7', bg:'#EDEBFC', border:'#AFA9EC',
+    intro:'Actives \u2014 texture, pigmentation & cell turnover',
+    products:[
+      { name:'Retinol 0.2% \u2014 Tue & Fri evenings', prod:'The Ordinary Retinol 0.2% in Squalane', session:'PM', badge:'NEW', note:'Start once a week only. Apply to completely dry skin. Pea-sized amount, press gently. Sandwich method if irritation occurs. Never same night as BHA.' }
+    ]
+  },
+  {
+    wk:9, label:'Weeks 9\u201310', colour:'#4A3A7A', bg:'#EEEDFE', border:'#AFA9EC',
+    intro:'Under-eye \u2014 target darkness and puffiness',
+    products:[
+      { name:'Caffeine Eye Serum \u2014 every evening', prod:'The Ordinary Caffeine Solution 5% + EGCG', session:'PM', badge:'NEW', note:'Ring finger, gentle pat before BHA or retinol. Store in the fridge. Patch test on inner arm first.' }
+    ]
+  }
+];
+
+var state = {};
+function load() { try { state = JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e) { state = {}; } }
+function save() { localStorage.setItem(STORE, JSON.stringify(state)); }
+function getChecked(k) { return state[k] || {}; }
+
+function today() { var d = new Date(); d.setHours(0,0,0,0); return d; }
+function dKey(d) { return d.toISOString().slice(0,10); }
+function addDays(d,n) { var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function weekNum(d) { var diff = d - START; if(diff<0) return 0; return Math.floor(diff/(7*86400000))+1; }
+function weekStart(w) { var d = new Date(START); d.setDate(d.getDate()+(w-1)*7); return d; }
+function fmtLong(d) { return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}); }
+
+function stepsFor(d) {
+  var wk = weekNum(d), dow = d.getDay();
+  var am = AM.filter(function(s){ return !s.w || wk>=s.w; });
+  var pm = PM.filter(function(s){ return !s.w || wk>=s.w; });
+  var mi = pm.findIndex(function(s){ return s.id==='p4'; });
+  if (wk>=BHA.w && (dow===1||dow===4))           pm = pm.slice(0,mi).concat([BHA]).concat(pm.slice(mi));
+  else if (wk>=RETINOL.w && (dow===2||dow===5))  pm = pm.slice(0,mi).concat([RETINOL]).concat(pm.slice(mi));
+  return { am:am, pm:pm };
+}
+
+function dayCompletion(d) {
+  var steps = stepsFor(d);
+  var all = steps.am.concat(steps.pm);
+  var ch = getChecked(dKey(d));
+  return { done: all.filter(function(s){ return ch[s.id]; }).length, total: all.length };
+}
+
+var view = 'today';
+var viewDate = today() < START ? new Date(START) : today();
+var viewWeek = Math.max(1, Math.min(10, weekNum(today())));
+
+function showView(v) { view = v; render(); }
+
+function toggle(k, id) {
+  if (!state[k]) state[k] = {};
+  state[k][id] = !state[k][id];
+  save(); render();
+}
+
+function changeDay(n) {
+  viewDate = addDays(viewDate, n);
+  var end = addDays(START, 69);
+  if (viewDate < START) viewDate = new Date(START);
+  if (viewDate > end)   viewDate = new Date(end);
+  render();
+}
+
+function goToday()    { viewDate = today() < START ? new Date(START) : today(); render(); }
+function setWeek(w)   { viewWeek = w; render(); }
+function jumpDay(k)   { viewDate = new Date(k); view = 'today'; render(); }
+
+function render() {
+  var t = today();
+  var wk = Math.max(1, Math.min(10, weekNum(t)));
+
+  document.getElementById('header-date').textContent = fmtLong(t);
+  document.getElementById('header-week').textContent =
+    weekNum(t) < 1  ? 'Starting soon' :
+    weekNum(t) > 10 ? 'Programme complete' :
+    'Week ' + wk + ' of 10';
+
+  ['today','overview','timeline','notes'].forEach(function(v) {
+    document.getElementById('btn-'+v).classList.toggle('active', view===v);
+  });
+
+  var ub = document.getElementById('unlock-banner');
+  var curWk = weekNum(t);
+  var mon = weekStart(curWk);
+  var isMonday = dKey(t) === dKey(mon);
+  if (isMonday && UNLOCK_MSGS[curWk] && view==='today') {
+    var u = UNLOCK_MSGS[curWk];
+    document.getElementById('unlock-text').innerHTML = '<strong>New this week: ' + u.prod + '</strong><br>' + u.note;
+    ub.style.display = 'flex';
+  } else {
+    ub.style.display = 'none';
+  }
+
+  document.getElementById('view-today').style.display    = view==='today'    ? 'block' : 'none';
+  document.getElementById('view-overview').style.display = view==='overview' ? 'block' : 'none';
+  document.getElementById('view-timeline').style.display = view==='timeline' ? 'block' : 'none';
+  document.getElementById('view-notes').style.display    = view==='notes'    ? 'block' : 'none';
+
+  if (view==='today')    renderDay();
+  if (view==='overview') renderOverview();
+  if (view==='timeline') renderTimeline();
+  if (view==='notes')    renderNotes();
+}
+
+function renderDay() {
+  var d = viewDate;
+  var k = dKey(d);
+  var steps = stepsFor(d);
+  var ch = getChecked(k);
+  var c = dayCompletion(d);
+  var pct = c.total > 0 ? Math.round(c.done/c.total*100) : 0;
+  var isToday = dKey(d) === dKey(today());
+  var wk = weekNum(d);
+  var dow = d.getDay();
+
+  var pmLabel = '&#127769;&#65039; Evening';
+  if      (wk>=BHA.w     && (dow===1||dow===4)) pmLabel += ' \u2014 BHA night';
+  else if (wk>=RETINOL.w && (dow===2||dow===5)) pmLabel += ' \u2014 Retinol night';
+  else if (wk>=BHA.w)                            pmLabel += ' \u2014 Rest night';
+
+  var h = '<div class="day-header">';
+  h += '<div style="font-size:17px;font-weight:700;">' + (isToday ? 'Today' : fmtLong(d)) + '</div>';
+  h += '<div style="display:flex;gap:6px;align-items:center;">';
+  h += '<button class="day-nav-btn" onclick="changeDay(-1)">&#8249;</button>';
+  if (!isToday) h += '<button class="day-nav-btn" onclick="goToday()" style="font-size:11px;color:#8C8278;">Today</button>';
+  h += '<button class="day-nav-btn" onclick="changeDay(1)">&#8250;</button>';
+  h += '</div></div>';
+
+  h += '<div class="progress-wrap">';
+  h += '<div class="progress-label"><span>' + c.done + ' of ' + c.total + ' steps</span><span>' + pct + '%</span></div>';
+  h += '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+  h += '</div>';
+
+  h += '<div class="session"><div class="session-title session-am">&#9728;&#65039; Morning</div>';
+  steps.am.forEach(function(s) { h += stepRow(k, s, ch[s.id], wk===s.w); });
+  h += '</div>';
+
+  h += '<div class="session"><div class="session-title session-pm">' + pmLabel + '</div>';
+  steps.pm.forEach(function(s) { h += stepRow(k, s, ch[s.id], wk===s.w); });
+  h += '</div>';
+
+  document.getElementById('view-today').innerHTML = h;
+}
+
+function stepRow(k, s, checked, isNew) {
+  var cls = 'step' + (checked ? ' checked' : '') + (isNew ? ' new-product' : '');
+  return '<div class="' + cls + '" onclick="toggle(\'' + k + '\',\'' + s.id + '\')">'
+    + '<div class="checkbox"><span class="checkmark">&#10003;</span></div>'
+    + '<div class="step-info">'
+    + '<div class="step-name">' + s.name + (isNew ? '<span class="new-tag">NEW</span>' : '') + '</div>'
+    + '<div class="step-product">' + s.prod + '</div>'
+    + '</div></div>';
+}
+
+function renderOverview() {
+  var t = today();
+  var totalDone=0, totalSteps=0, daysComplete=0;
+  for (var w=1; w<=10; w++) {
+    for (var i=0; i<7; i++) {
+      var d = addDays(weekStart(w), i);
+      var k = dKey(d);
+      var c = dayCompletion(d);
+      if (c.total===0) continue;
+      if (d>t && !state[k]) continue;
+      totalDone  += c.done;
+      totalSteps += c.total;
+      if (c.done===c.total) daysComplete++;
+    }
+  }
+  var pct = totalSteps>0 ? Math.round(totalDone/totalSteps*100) : 0;
+  var curWk = Math.max(1,Math.min(10,weekNum(t)));
+
+  var h = '<div class="stats">'
+    + '<div class="stat"><div class="stat-num">'+pct+'%</div><div class="stat-label">Overall completion</div></div>'
+    + '<div class="stat"><div class="stat-num">'+daysComplete+'</div><div class="stat-label">Full days</div></div>'
+    + '<div class="stat"><div class="stat-num">'+curWk+'/10</div><div class="stat-label">Current week</div></div>'
+    + '</div>';
+
+  h += '<div class="week-row">';
+  for (var w=1; w<=10; w++) {
+    h += '<button class="wk-btn' + (viewWeek===w?' active':'') + '" onclick="setWeek('+w+')">Wk '+w+'</button>';
+  }
+  h += '</div>';
+
+  var ws = weekStart(viewWeek);
+  h += '<div class="week-grid">';
+  for (var i=0; i<7; i++) {
+    var d = addDays(ws, i);
+    var isT   = dKey(d)===dKey(t);
+    var isSel = dKey(d)===dKey(viewDate);
+    var c = dayCompletion(d);
+    var cls = 'week-day-btn';
+    if (c.done===c.total && c.total>0) cls += ' complete';
+    else if (c.done>0) cls += ' partial';
+    if (isT)   cls += ' today';
+    if (isSel) cls += ' selected';
+    var dot = (c.done===c.total&&c.total>0) ? 'dot-complete' : c.done>0 ? 'dot-partial' : '';
+    h += '<div class="week-cell"><div class="week-day-name">'+DAY_SHORT[d.getDay()]+'</div>'
+      + '<div class="'+cls+'" onclick="jumpDay(\''+dKey(d)+'\')"><span>'+d.getDate()+'</span>'
+      + (dot ? '<div class="day-dot '+dot+'"></div>' : '')
+      + '</div></div>';
+  }
+  h += '</div>';
+
+  h += '<div style="font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#8C8278;margin-bottom:8px;">Week '+viewWeek+' \u2014 tap a day to view it</div>';
+  for (var i=0; i<7; i++) {
+    var d = addDays(ws, i);
+    var c = dayCompletion(d);
+    var isFut    = d>t && !state[dKey(d)];
+    var complete = c.done===c.total && c.total>0;
+    var status   = isFut ? 'upcoming' : c.total===0 ? '\u2014' : c.done+'/'+c.total+' steps';
+    h += '<div class="overview-day'+(complete?' complete':'')+'" onclick="jumpDay(\''+dKey(d)+'\')"> '
+      + '<div class="overview-day-name">'+DAY_FULL[d.getDay()]+' '+d.getDate()+'</div>'
+      + '<div class="overview-day-status">'+(complete?'&#10003; Complete':status)+'</div>'
+      + '</div>';
+  }
+
+  document.getElementById('view-overview').innerHTML = h;
+}
+
+function renderTimeline() {
+  var t = today();
+  var curWk = weekNum(t);
+  var h = '<div style="font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#8C8278;margin-bottom:16px;">Product timeline</div>';
+
+  for (var bi=0; bi<TIMELINE_BLOCKS.length; bi++) {
+    var block = TIMELINE_BLOCKS[bi];
+    var unlocked = curWk >= block.wk;
+    var maxWk = bi < TIMELINE_BLOCKS.length-1 ? TIMELINE_BLOCKS[bi+1].wk : 11;
+    var current = curWk >= block.wk && curWk < maxWk;
+
+    h += '<div class="tl-block">';
+    h += '<div class="tl-header">';
+    h += '<div class="tl-dot" style="background:' + (unlocked ? block.colour : '#E0D8CF') + ';"></div>';
+    h += '<div><div class="tl-label" style="color:'+block.colour+';">'+block.label+'</div>';
+    h += '<div class="tl-intro">'+block.intro+'</div></div>';
+    if (current) {
+      h += '<span class="tl-badge-current" style="background:'+block.bg+';color:'+block.colour+';border:1px solid '+block.border+';">Current</span>';
+    }
+    h += '</div>';
+
+    for (var pi=0; pi<block.products.length; pi++) {
+      var p = block.products[pi];
+      var isKeep   = p.badge === 'KEEP';
+      var badgeBg  = isKeep ? '#E4F2E6' : block.bg;
+      var badgeFg  = isKeep ? '#2E6644' : block.colour;
+      var badgeBdr = isKeep ? '#B8D4BA' : block.border;
+      var cardBg   = unlocked ? block.bg   : '#F5EFE6';
+      var cardBdr  = unlocked ? block.border : '#E0D8CF';
+      var opacity  = unlocked ? '1' : '0.5';
+
+      h += '<div class="tl-card" style="background:'+cardBg+';border-color:'+cardBdr+';opacity:'+opacity+';">';
+      h += '<div class="tl-card-top">';
+      h += '<div><div class="tl-card-name">'+p.name+'</div><div class="tl-card-prod">'+p.prod+'</div></div>';
+      h += '<div class="tl-badges">';
+      h += '<span class="tl-badge" style="background:'+badgeBg+';color:'+badgeFg+';border-color:'+badgeBdr+';">'+p.badge+'</span>';
+      h += '<span class="tl-badge" style="background:#EDE8E1;color:#6B5744;border-color:#D4C4B0;">'+p.session+'</span>';
+      h += '</div></div>';
+      h += '<div class="tl-card-note">'+p.note+'</div>';
+      h += '</div>';
+    }
+
+    h += '</div>';
+    if (bi < TIMELINE_BLOCKS.length-1) h += '<div class="tl-connector"></div>';
+  }
+
+  document.getElementById('view-timeline').innerHTML = h;
+}
+
+function noteCard(label, colour, rows) {
+  var inner = '';
+  for (var i=0; i<rows.length; i++) {
+    if (i>0) inner += '<hr class="note-divider">';
+    var r = rows[i];
+    if (r.sub) inner += '<div class="note-avoid"><strong>'+r.sub+'</strong> '+r.text+'</div>';
+    else        inner += '<div>'+r.text+'</div>';
+  }
+  return '<div class="note-card"><div class="note-label" style="color:'+colour+';">'+label+'</div>'
+       + '<div class="note-body">'+inner+'</div></div>';
+}
+
+function renderNotes() {
+  var h = '<div style="font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#8C8278;margin-bottom:14px;">Application notes</div>';
+
+  h += noteCard('Caffeine eye serum','#4A3A7A',[
+    { text:'Apply with your <strong style="color:#2A2520;">ring finger</strong> using a gentle patting motion \u2014 never drag or rub.' },
+    { text:'Apply on clean skin <strong style="color:#2A2520;">before</strong> any face-wide actives. Let sit for one minute first.' },
+    { sub:'Avoid:', text:'Keep actives well away from the orbital bone area.' },
+    { sub:'Tip:', text:'Store in the fridge for an extra depuffing boost.' }
+  ]);
+
+  h += noteCard('BHA 2%','#7A3E2C',[
+    { text:'A few drops onto clean fingertips \u2014 press and smooth across forehead, cheeks, chin and nose. Do not rub or wipe.' },
+    { text:'<strong style="color:#2A2520;">Leave on, do not rinse.</strong> Wait 5 minutes before moisturising. Less is more.' },
+    { sub:'Avoid:', text:'Under-eye area \u00b7 corners of nose \u00b7 lip line \u00b7 hairline' }
+  ]);
+
+  h += noteCard('Retinol 0.2%','#4A6B4E',[
+    { text:'Apply only to <strong style="color:#2A2520;">completely dry skin</strong> \u2014 damp skin absorbs it faster and increases irritation risk.' },
+    { text:'Warm a pea-sized amount between fingertips, then press gently into skin. Wash hands immediately after.' },
+    { sub:'Avoid:', text:'Under-eye area \u00b7 corners of nose \u00b7 lip line \u00b7 corners of mouth \u00b7 hairline' },
+    { sub:'Sandwich method:', text:'Cicaplast \u2192 wait 2 min \u2192 retinol \u2192 Cicaplast on top. Use if irritation occurs.' }
+  ]);
+
+  h += noteCard('Summer reminder','#7A5520',[
+    { text:'Both BHA and retinol increase photosensitivity.' },
+    { text:'SPF 50 the morning after is not optional \u2014 it is the direct counterpart to using actives the night before.' }
+  ]);
+
+  h += noteCard('Key rules','#2A2520',[
+    { text:'Never use BHA and retinol on the same night.' },
+    { text:'Always apply SPF last \u2014 every single morning.' },
+    { text:'Introduce one new product at a time, minimum 2 weeks apart.' },
+    { text:'Ensure skin is fully dry after HOCl before applying actives.' },
+    { text:'Allow moisturiser to absorb fully before applying SPF.' }
+  ]);
+
+  document.getElementById('view-notes').innerHTML = h;
+}
+
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(function(){ el.style.display='none'; }, 2500);
+}
+
+function exportData() {
+  var payload = JSON.stringify({ version:1, exported:new Date().toISOString(), data:state }, null, 2);
+  var blob = new Blob([payload], { type:'application/json' });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'skincare-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Progress exported \u2014 save the file somewhere safe');
+}
+
+function importData(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var parsed = JSON.parse(ev.target.result);
+      if (!parsed.data) throw new Error('bad');
+      state = parsed.data;
+      save(); render();
+      showToast('Progress restored successfully');
+    } catch(_) {
+      showToast('Could not read that file \u2014 please try again');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+load();
+if (today() < START) viewDate = new Date(START);
+render();
+</script>
+</body>
+</html>
